@@ -1,23 +1,8 @@
-
 "use client";
 
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-
-import {
-  Canvas,
-  useFrame,
-} from "@react-three/fiber";
-
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-
-/* =========================================
-   SHIELD GEOMETRY
-========================================= */
 
 function createShieldGeometry() {
   const shape = new THREE.Shape();
@@ -40,32 +25,14 @@ function createShieldGeometry() {
   });
 }
 
-/* =========================================
-   DATA STREAMS
-========================================= */
-
 function createStreams() {
   return Array.from({ length: 18 }, (_, i) => {
     const startY = -2.8 + (i / 17) * 5.6;
 
-    const start = new THREE.Vector3(-5.5, startY, -0.5);
-
-    const middle = new THREE.Vector3(
-      -2.8,
-      startY * 0.72,
-      0.1
-    );
-
-    const end = new THREE.Vector3(
-      -0.85,
-      startY * 0.36,
-      0.1
-    );
-
     const curve = new THREE.CatmullRomCurve3([
-      start,
-      middle,
-      end,
+      new THREE.Vector3(-5.5, startY, -0.5),
+      new THREE.Vector3(-2.8, startY * 0.72, 0.1),
+      new THREE.Vector3(-0.85, startY * 0.36, 0.1),
     ]);
 
     return {
@@ -77,22 +44,11 @@ function createStreams() {
   });
 }
 
-/* =========================================
-   DATA STREAMS
-========================================= */
-
 function DataStream({ stream, animate }) {
   const particleRef = useRef();
 
   const geometry = useMemo(
-    () =>
-      new THREE.TubeGeometry(
-        stream.curve,
-        48,
-        0.008,
-        4,
-        false
-      ),
+    () => new THREE.TubeGeometry(stream.curve, 48, 0.008, 4, false),
     [stream]
   );
 
@@ -104,13 +60,9 @@ function DataStream({ stream, animate }) {
     if (!animate || !particleRef.current) return;
 
     const t =
-      (state.clock.elapsedTime * stream.speed +
-        stream.offset) %
-      1;
+      (state.clock.elapsedTime * stream.speed + stream.offset) % 1;
 
-    particleRef.current.position.copy(
-      stream.curve.getPointAt(t)
-    );
+    particleRef.current.position.copy(stream.curve.getPointAt(t));
   });
 
   return (
@@ -126,32 +78,18 @@ function DataStream({ stream, animate }) {
 
       <mesh ref={particleRef}>
         <sphereGeometry args={[0.035, 8, 8]} />
-        <meshBasicMaterial
-          color={stream.color}
-          toneMapped={false}
-        />
+        <meshBasicMaterial color={stream.color} toneMapped={false} />
       </mesh>
     </group>
   );
 }
 
-/* =========================================
-   SECURITY SHIELD
-========================================= */
-
 function SecurityShield({ animate }) {
   const shieldRef = useRef();
   const innerRef = useRef();
 
-  const geometry = useMemo(
-    () => createShieldGeometry(),
-    []
-  );
-
-  const edges = useMemo(
-    () => new THREE.EdgesGeometry(geometry),
-    [geometry]
-  );
+  const geometry = useMemo(() => createShieldGeometry(), []);
+  const edges = useMemo(() => new THREE.EdgesGeometry(geometry), [geometry]);
 
   useEffect(() => {
     return () => {
@@ -166,20 +104,13 @@ function SecurityShield({ animate }) {
     const time = state.clock.elapsedTime;
 
     if (shieldRef.current) {
-      shieldRef.current.rotation.y =
-        Math.sin(time * 0.45) * 0.09;
-
-      shieldRef.current.rotation.x =
-        Math.sin(time * 0.35) * 0.035;
-
-      shieldRef.current.position.y =
-        Math.sin(time * 0.7) * 0.08;
+      shieldRef.current.rotation.y = Math.sin(time * 0.45) * 0.09;
+      shieldRef.current.rotation.x = Math.sin(time * 0.35) * 0.035;
+      shieldRef.current.position.y = Math.sin(time * 0.7) * 0.08;
     }
 
     if (innerRef.current) {
-      const pulse =
-        1 + Math.sin(time * 1.7) * 0.035;
-
+      const pulse = 1 + Math.sin(time * 1.7) * 0.035;
       innerRef.current.scale.setScalar(pulse);
     }
   });
@@ -208,12 +139,8 @@ function SecurityShield({ animate }) {
         />
       </lineSegments>
 
-      <mesh
-        ref={innerRef}
-        position={[0, 0, 0.2]}
-      >
+      <mesh ref={innerRef} position={[0, 0, 0.2]}>
         <icosahedronGeometry args={[0.66, 1]} />
-
         <meshBasicMaterial
           color="#1676d8"
           wireframe
@@ -224,19 +151,11 @@ function SecurityShield({ animate }) {
 
       <mesh position={[0, 0, 0.22]}>
         <sphereGeometry args={[0.28, 24, 24]} />
-
-        <meshBasicMaterial
-          color="#d71920"
-          toneMapped={false}
-        />
+        <meshBasicMaterial color="#d71920" toneMapped={false} />
       </mesh>
 
-      <mesh
-        position={[0, 0, 0.25]}
-        rotation={[0, 0, Math.PI / 4]}
-      >
+      <mesh position={[0, 0, 0.25]} rotation={[0, 0, Math.PI / 4]}>
         <torusGeometry args={[0.48, 0.012, 8, 64]} />
-
         <meshBasicMaterial
           color="#51c8ff"
           transparent
@@ -247,10 +166,6 @@ function SecurityShield({ animate }) {
   );
 }
 
-/* =========================================
-   SCANNING BEAM
-========================================= */
-
 function ScanningBeam({ animate }) {
   const beamRef = useRef();
   const glowRef = useRef();
@@ -258,40 +173,26 @@ function ScanningBeam({ animate }) {
   useFrame((state) => {
     if (!animate) return;
 
-    const time = state.clock.elapsedTime;
-    const y = Math.sin(time * 0.8) * 1.45;
+    const y = Math.sin(state.clock.elapsedTime * 0.8) * 1.45;
 
-    if (beamRef.current) {
-      beamRef.current.position.y = y;
-    }
+    if (beamRef.current) beamRef.current.position.y = y;
 
     if (glowRef.current) {
       glowRef.current.position.y = y;
       glowRef.current.material.opacity =
-        0.12 + Math.sin(time * 3) * 0.04;
+        0.12 + Math.sin(state.clock.elapsedTime * 3) * 0.04;
     }
   });
 
   return (
     <group>
-      <mesh
-        ref={beamRef}
-        position={[0, 0, 0.42]}
-      >
+      <mesh ref={beamRef} position={[0, 0, 0.42]}>
         <boxGeometry args={[2.8, 0.012, 0.012]} />
-
-        <meshBasicMaterial
-          color="#ff3545"
-          toneMapped={false}
-        />
+        <meshBasicMaterial color="#ff3545" toneMapped={false} />
       </mesh>
 
-      <mesh
-        ref={glowRef}
-        position={[0, 0, 0.4]}
-      >
+      <mesh ref={glowRef} position={[0, 0, 0.4]}>
         <boxGeometry args={[2.8, 0.09, 0.015]} />
-
         <meshBasicMaterial
           color="#ff3545"
           transparent
@@ -302,10 +203,6 @@ function ScanningBeam({ animate }) {
     </group>
   );
 }
-
-/* =========================================
-   SECURITY RINGS
-========================================= */
 
 function SecurityRings({ animate }) {
   const ringRef = useRef();
@@ -321,44 +218,24 @@ function SecurityRings({ animate }) {
     <group ref={ringRef}>
       <mesh rotation={[1.15, 0.2, 0.15]}>
         <torusGeometry args={[2.55, 0.009, 5, 100]} />
-
-        <meshBasicMaterial
-          color="#2388ff"
-          transparent
-          opacity={0.48}
-        />
+        <meshBasicMaterial color="#2388ff" transparent opacity={0.48} />
       </mesh>
 
       <mesh rotation={[0.45, 1.1, 0.4]}>
         <torusGeometry args={[2.8, 0.012, 5, 100]} />
-
-        <meshBasicMaterial
-          color="#d71920"
-          transparent
-          opacity={0.65}
-        />
+        <meshBasicMaterial color="#d71920" transparent opacity={0.65} />
       </mesh>
 
       <mesh rotation={[1.3, 0.8, 0.7]}>
         <torusGeometry args={[3.05, 0.006, 5, 100]} />
-
-        <meshBasicMaterial
-          color="#48baff"
-          transparent
-          opacity={0.28}
-        />
+        <meshBasicMaterial color="#48baff" transparent opacity={0.28} />
       </mesh>
     </group>
   );
 }
 
-/* =========================================
-   FLOATING PARTICLES
-========================================= */
-
 function SecurityParticles({ animate }) {
   const particlesRef = useRef();
-
   const count = 100;
 
   const positions = useMemo(() => {
@@ -383,10 +260,7 @@ function SecurityParticles({ animate }) {
   return (
     <points ref={particlesRef}>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
 
       <pointsMaterial
@@ -401,37 +275,29 @@ function SecurityParticles({ animate }) {
   );
 }
 
-/* =========================================
-   MAIN SCENE
-========================================= */
-
-function Scene({ animate, streams }) {
+function Scene({ animate, streams, isMobile }) {
   return (
     <>
-      <group position={[2.2, 0, 0]}>
-        {streams.map((stream, index) => (
-          <DataStream
-            key={index}
-            stream={stream}
-            animate={animate}
-          />
-        ))}
+      <group
+        position={isMobile ? [0, 1.5, 0] : [2.2, 0, 0]}
+        scale={isMobile ? 0.72 : 1}
+      >
+        {!isMobile &&
+          streams.map((stream, index) => (
+            <DataStream key={index} stream={stream} animate={animate} />
+          ))}
 
-        <SecurityRings animate={animate} />
+        {!isMobile && <SecurityRings animate={animate} />}
 
         <SecurityShield animate={animate} />
 
-        <ScanningBeam animate={animate} />
+        {!isMobile && <ScanningBeam animate={animate} />}
       </group>
 
-      <SecurityParticles animate={animate} />
+      {!isMobile && <SecurityParticles animate={animate} />}
     </>
   );
 }
-
-/* =========================================
-   HERO BACKGROUND
-========================================= */
 
 export default function Hero3D() {
   const containerRef = useRef(null);
@@ -442,16 +308,9 @@ export default function Hero3D() {
 
   const streams = useMemo(() => createStreams(), []);
 
-  /* DEVICE SETTINGS */
-
   useEffect(() => {
-    const mobileQuery = window.matchMedia(
-      "(max-width: 768px)"
-    );
-
-    const motionQuery = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    );
+    const mobileQuery = window.matchMedia("(max-width: 768px)");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const updateSettings = () => {
       setIsMobile(mobileQuery.matches);
@@ -469,21 +328,13 @@ export default function Hero3D() {
     };
   }, []);
 
-  /* VIEWPORT VISIBILITY */
-
   useEffect(() => {
     const element = containerRef.current;
-
     if (!element) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(entry.isIntersecting);
-      },
-      {
-        threshold: 0,
-        rootMargin: "100px",
-      }
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0, rootMargin: "100px" }
     );
 
     observer.observe(element);
@@ -500,6 +351,8 @@ export default function Hero3D() {
       style={{
         position: "absolute",
         inset: 0,
+        width: "100%",
+        height: "100%",
         overflow: "hidden",
         pointerEvents: "none",
         zIndex: 0,
@@ -517,67 +370,60 @@ export default function Hero3D() {
           depth: true,
         }}
         camera={{
-          position: [0, 0, 10],
-          fov: 40,
+          position: [0, 0, isMobile ? 11 : 10],
+          fov: isMobile ? 42 : 40,
         }}
       >
         <Scene
           animate={animate}
           streams={streams}
+          isMobile={isMobile}
         />
       </Canvas>
 
-      {/* LEFT TEXT READABILITY */}
-
       <div
         style={{
           position: "absolute",
           inset: 0,
           pointerEvents: "none",
-          background: `
-            linear-gradient(
-              90deg,
-              rgba(16, 28, 44, 0.55) 0%,
-              rgba(16, 28, 44, 0.40) 30%,
-              rgba(16, 28, 44, 0.18) 55%,
-              transparent 100%
-            )
-          `,
+          background: isMobile
+            ? `linear-gradient(
+                180deg,
+                rgba(16, 28, 44, 0.50) 0%,
+                rgba(16, 28, 44, 0.25) 50%,
+                rgba(16, 28, 44, 0.55) 100%
+              )`
+            : `linear-gradient(
+                90deg,
+                rgba(16, 28, 44, 0.55) 0%,
+                rgba(16, 28, 44, 0.40) 30%,
+                rgba(16, 28, 44, 0.18) 55%,
+                transparent 100%
+              )`,
         }}
       />
 
-      {/* SUBTLE TECH GRID */}
-
       <div
         style={{
           position: "absolute",
           inset: 0,
           pointerEvents: "none",
-          opacity: 0.12,
+          opacity: isMobile ? 0.05 : 0.12,
           backgroundImage: `
-            linear-gradient(
-              rgba(67,153,255,0.2) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(67,153,255,0.2) 1px,
-              transparent 1px
-            )
+            linear-gradient(rgba(67,153,255,0.2) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(67,153,255,0.2) 1px, transparent 1px)
           `,
-          backgroundSize: "58px 58px",
+          backgroundSize: isMobile ? "42px 42px" : "58px 58px",
         }}
       />
-
-      {/* RED AMBIENT LIGHT */}
 
       <div
         style={{
           position: "absolute",
-          right: "12%",
-          top: "35%",
-          width: "250px",
-          height: "250px",
+          right: isMobile ? "-15%" : "12%",
+          top: isMobile ? "35%" : "35%",
+          width: isMobile ? "180px" : "250px",
+          height: isMobile ? "180px" : "250px",
           borderRadius: "50%",
           background: "rgba(215,25,32,0.12)",
           filter: "blur(100px)",
@@ -585,15 +431,13 @@ export default function Hero3D() {
         }}
       />
 
-      {/* BLUE AMBIENT LIGHT */}
-
       <div
         style={{
           position: "absolute",
-          right: "28%",
-          bottom: "8%",
-          width: "280px",
-          height: "180px",
+          right: isMobile ? "20%" : "28%",
+          bottom: isMobile ? "5%" : "8%",
+          width: isMobile ? "200px" : "280px",
+          height: isMobile ? "140px" : "180px",
           borderRadius: "50%",
           background: "rgba(25,115,220,0.12)",
           filter: "blur(100px)",

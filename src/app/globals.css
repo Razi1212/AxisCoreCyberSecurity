@@ -1100,8 +1100,8 @@ p {
 
   border-radius: 0;
   margin: 0;
-  padding: 120px 6% 100px;
-  min-height: 850px;
+padding: 65px 6% 65px;
+min-height: 700px;
   width: 100%;
 
   display: grid;
@@ -1203,7 +1203,7 @@ p {
   .hero-section,
   .hero-section-dark {
     grid-template-columns: 1fr;
-    padding: 90px 6% 60px 6%;
+    padding: 65px 6% 50px;
     min-height: auto;
   }
 
@@ -1234,6 +1234,18 @@ p {
 @media (max-width: 760px) {
   
 /* PREMIUM MOBILE NAVBAR */
+.hero-section-dark {
+  padding: 45px 22px 35px !important;
+  min-height: auto !important;
+  height: auto !important;
+}
+
+.hero-section-dark .hero-visual-spacer {
+  display: none !important;
+  min-height: 0 !important;
+  height: 0 !important;
+}
+
 .navbar-container {
   min-height: 76px;
   padding: 0 20px;
